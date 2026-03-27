@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WW3 Mobilisation Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --dark:#0D1117;--mid:#161B22;--card:#1C2128;--border:#30363D;
+  --accent:#238636;--accent2:#1F6FEB;--red:#DA3633;--gold:#D29922;
+  --text:#E6EDF3;--muted:#8B949E;--green:#3FB950;--blue:#58A6FF;
+  --orange:#F0883E;--purple:#BC8CFF;--teal:#39D353;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:var(--text);min-height:100vh;}
+
+.header{background:linear-gradient(135deg,#0D1117 0%,#1a2332 60%,#0D1117 100%);border-bottom:1px solid var(--border);padding:18px 28px;box-shadow:0 4px 24px rgba(0,0,0,.5);}
+.logo{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:#fff;letter-spacing:2px;}
+.logo span{color:var(--accent);}
+.subtitle{font-size:12px;color:var(--muted);margin-top:4px;}
+
+.content{padding:24px;max-width:1700px;margin:0 auto;}
+
+/* Summary bar */
+.res-bar{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:22px;}
+.res-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;}
+.res-icon{font-size:18px;margin-bottom:3px;}
+.res-val{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;}
+.res-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+.elecs{color:var(--blue);}.rares{color:var(--purple);}.fuel{color:var(--orange);}
+.sup{color:var(--green);}.comp{color:var(--teal);}.mp{color:#FF7B72;}.cash{color:var(--gold);}
+
+/* Table */
+.tbl-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px;}
+.tbl-scroll{overflow-x:auto;}
+
+table{width:100%;border-collapse:collapse;min-width:1050px;}
+thead tr{background:#21262D;}
+thead th{padding:9px 8px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);white-space:nowrap;text-align:center;}
+thead th.col-unit{text-align:left;padding-left:14px;min-width:175px;}
+thead th.col-qty{min-width:75px;}
+thead th.col-res{min-width:82px;}
+
+/* Coloured resource headers */
+thead th.h-elecs{color:var(--blue);}
+thead th.h-rares{color:var(--purple);}
+thead th.h-fuel {color:var(--orange);}
+thead th.h-sup  {color:var(--green);}
+thead th.h-comp {color:var(--teal);}
+thead th.h-mp   {color:#FF7B72;}
+thead th.h-cash {color:var(--gold);}
+
+tbody tr{border-top:1px solid var(--border);}
+tbody tr:hover{background:rgba(255,255,255,.018);}
+tbody td{padding:6px 5px;vertical-align:middle;text-align:center;}
+tbody td.td-unit{padding-left:12px;text-align:left;}
+tbody td.td-del{padding-right:10px;width:38px;}
+
+select{background:var(--mid);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;font-family:'Inter',sans-serif;padding:5px 8px;width:100%;transition:border-color .2s;}
+select:focus{outline:none;border-color:var(--accent2);}
+
+input[type=number]{background:var(--mid);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;font-family:'Inter',sans-serif;padding:5px 5px;width:80px;text-align:right;transition:border-color .2s;}
+input[type=number]:focus{outline:none;border-color:var(--accent2);}
+input.qty-inp{width:68px;}
+
+/* Orange = user-modified value */
+input.modified{border-color:var(--orange)!important;color:var(--orange);}
+
+tfoot tr{background:#21262D;border-top:2px solid var(--border);}
+tfoot td{padding:9px 5px;font-weight:700;font-family:'Rajdhani',sans-serif;font-size:14px;text-align:center;}
+tfoot td.td-label{text-align:left;padding-left:14px;color:var(--muted);font-size:11px;font-family:'Inter',sans-serif;font-weight:600;letter-spacing:.3px;}
+tfoot td.t-elecs{color:var(--blue);}
+tfoot td.t-rares{color:var(--purple);}
+tfoot td.t-fuel {color:var(--orange);}
+tfoot td.t-sup  {color:var(--green);}
+tfoot td.t-comp {color:var(--teal);}
+tfoot td.t-mp   {color:#FF7B72;}
+tfoot td.t-cash {color:var(--gold);}
+
+.btn{padding:7px 16px;border-radius:6px;border:none;font-size:13px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;}
+.btn-green{background:var(--accent);color:#fff;}.btn-green:hover{background:#2ea043;}
+.btn-red{background:#3D1B1B;color:var(--red);border:1px solid rgba(218,54,51,.3);}.btn-red:hover{background:var(--red);color:#fff;}
+.btn-icon{padding:4px 9px;font-size:12px;border-radius:6px;border:none;background:#3D1B1B;color:var(--red);cursor:pointer;transition:all .2s;}
+.btn-icon:hover{background:var(--red);color:#fff;}
+
+.toolbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
+.section-title{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.section-title::before{content:'';display:block;width:3px;height:18px;background:var(--accent);border-radius:2px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:16px;}
+
+.empty-hint{color:var(--muted);text-align:center;padding:34px;font-size:13px;}
+
+.info-pill{display:inline-block;font-size:11px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:20px;padding:3px 10px;margin-left:8px;}
+.info-pill span{color:var(--orange);}
+
+@media(max-width:700px){.res-bar{grid-template-columns:repeat(4,1fr);}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">WW3 <span>MOBILISATION</span> CALCULATOR</div>
+  <div class="subtitle">Einheit wählen · Anzahl festlegen · Kosten pro Einheit anpassen · Gesamtkosten werden live berechnet</div>
+</div>
+
+<div class="content">
+
+  <div class="section-title">⚔️ Einheiten &amp; Mobilisierungskosten
+    <span class="info-pill"><span>Orange</span> = manuell geändert</span>
+  </div>
+
+  <div class="card" style="padding-bottom:0">
+    <div class="toolbar">
+      <button class="btn btn-green" onclick="addRow()">+ Einheit hinzufügen</button>
+      <button class="btn btn-red"   onclick="clearAll()">Alle löschen</button>
+    </div>
+
+    <div class="tbl-wrap">
+      <div class="tbl-scroll">
+        <table id="unit-table">
+          <thead>
+            <tr>
+              <th class="col-unit">Einheit</th>
+              <th class="col-qty">Anzahl</th>
+              <th class="col-res h-elecs">⚡ ELECS</th>
+              <th class="col-res h-rares">💎 RARES</th>
+              <th class="col-res h-fuel" >⛽ FUEL</th>
+              <th class="col-res h-sup"  >📦 SUP</th>
+              <th class="col-res h-comp" >⚙️ COMP</th>
+              <th class="col-res h-mp"   >👥 MP</th>
+              <th class="col-res h-cash" >💰 CASH</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="unit-rows">
+            <tr id="empty-row"><td colspan="10"><div class="empty-hint">Klicke auf „+ Einheit hinzufügen" um zu starten.</div></td></tr>
+          </tbody>
+          <tfoot id="unit-foot" style="display:none">
+            <tr>
+              <td class="td-label" colspan="2">Gesamtkosten</td>
+              <td class="t-elecs" id="tot-0">—</td>
+              <td class="t-rares" id="tot-1">—</td>
+              <td class="t-fuel"  id="tot-2">—</td>
+              <td class="t-sup"   id="tot-3">—</td>
+              <td class="t-comp"  id="tot-4">—</td>
+              <td class="t-mp"    id="tot-5">—</td>
+              <td class="t-cash"  id="tot-6">—</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">💰 Gesamte Mobilisierungskosten</div>
+  <div class="res-bar" id="mob-res"></div>
+
+</div>
+
+<script>
+const UNITS=[{"name":"MI LV1","mob":[0,0,0,650,350,850,1000]},{"name":"MI LV2","mob":[0,0,0,650,350,850,1000]},{"name":"MI LV3","mob":[0,0,0,650,350,850,1000]},{"name":"MI LV4","mob":[0,0,0,750,550,1000,1250]},{"name":"MI LV5","mob":[0,0,0,750,550,1000,1250]},{"name":"MI LV6","mob":[0,0,0,950,700,1250,1500]},{"name":"MI LV7","mob":[0,0,0,950,700,1250,1500]},{"name":"MECH LV1","mob":[0,0,0,500,950,1000,1750]},{"name":"MECH LV2","mob":[0,0,0,500,950,1000,1750]},{"name":"MECH LV3","mob":[0,0,0,550,1000,1250,2000]},{"name":"MECH LV4","mob":[0,0,0,550,1000,1250,2000]},{"name":"MECH LV5","mob":[0,0,0,550,1000,1250,2000]},{"name":"MECH LV6","mob":[0,0,0,700,1150,1500,2250]},{"name":"MARINES LV1","mob":[0,0,0,800,750,1000,1500]},{"name":"MARINES LV2","mob":[0,0,0,800,750,1000,1500]},{"name":"MARINES LV3","mob":[0,0,0,850,800,1000,1500]},{"name":"MARINES LV4","mob":[0,0,0,850,800,1250,1750]},{"name":"MARINES LV5","mob":[0,0,0,850,800,1250,1750]},{"name":"MARINES LV6","mob":[0,0,0,1000,950,1500,2000]},{"name":"ABN INF LV1","mob":[400,0,0,0,1000,1000,1250]},{"name":"ABN INF LV2","mob":[400,0,0,0,1000,1000,1250]},{"name":"ABN INF LV3","mob":[550,0,0,0,1250,1000,1500]},{"name":"ABN INF LV4","mob":[550,0,0,0,1250,1250,1500]},{"name":"ABN INF LV5","mob":[550,0,0,0,1250,1250,1500]},{"name":"ABN INF LV6","mob":[750,0,0,0,1500,1500,2000]},{"name":"ABN INF LV7","mob":[750,0,0,0,1500,1500,2000]},{"name":"SPECS LV1","mob":[500,0,0,0,1100,1000,1750]},{"name":"SPECS LV2","mob":[500,0,0,0,1100,1000,1750]},{"name":"SPECS LV3","mob":[650,0,0,0,1350,1250,2250]},{"name":"SPECS LV4","mob":[650,0,0,0,1350,1250,2250]},{"name":"SPECS LV5","mob":[800,0,0,0,1600,1500,2500]},{"name":"NG LV1","mob":[0,0,0,400,250,550,750]},{"name":"NG LV2","mob":[0,0,0,400,250,550,750]},{"name":"NG LV3","mob":[0,0,0,400,250,550,750]},{"name":"NG LV4","mob":[0,0,0,500,350,700,850]},{"name":"NG LV5","mob":[0,0,0,500,350,700,850]},{"name":"NG LV6","mob":[0,0,0,600,450,850,1050]},{"name":"NG LV7","mob":[0,0,0,600,450,850,1050]},{"name":"MERC LV1","mob":[0,0,0,0,0,1250,3000]},{"name":"MERC LV2","mob":[0,0,0,0,0,1250,3000]},{"name":"MERC LV3","mob":[0,0,0,0,0,1250,3000]},{"name":"MERC LV4","mob":[0,0,0,0,0,1750,5000]},{"name":"MERC LV5","mob":[0,0,0,0,0,1650,5000]},{"name":"MERC LV6","mob":[0,0,0,0,0,2000,8000]},{"name":"MERC LV7","mob":[0,0,0,0,0,2000,8000]},{"name":"MOUNT INF LV1","mob":[0,0,0,650,400,850,1100]},{"name":"MOUNT INF LV2","mob":[0,0,0,750,600,1000,1350]},{"name":"MOUNT INF LV3","mob":[0,0,0,950,800,1250,1700]},{"name":"CRV LV1","mob":[0,0,0,950,850,400,1000]},{"name":"CRV LV2","mob":[0,0,0,950,850,400,1000]},{"name":"CRV LV3","mob":[0,0,0,950,850,400,1000]},{"name":"CRV LV4","mob":[0,0,0,1250,1150,550,1350]},{"name":"CRV LV5","mob":[0,0,0,1250,1150,550,1350]},{"name":"CRV LV6","mob":[0,0,0,1450,1250,725,1750]},{"name":"CRV LV7","mob":[0,0,0,1450,1250,725,1750]},{"name":"AFV LV1","mob":[550,0,0,0,1600,600,1625]},{"name":"AFV LV2","mob":[575,0,0,0,1675,675,1775]},{"name":"AFV LV3","mob":[600,0,0,0,1750,750,1925]},{"name":"AFV LV4","mob":[675,0,0,0,1825,825,2075]},{"name":"AFV LV5","mob":[725,0,0,0,1900,900,2225]},{"name":"AFV LV6","mob":[800,0,0,0,1975,975,2375]},{"name":"AFV LV7","mob":[850,0,0,0,2100,1100,2500]},{"name":"ACV LV1","mob":[550,0,0,0,1600,600,1625]},{"name":"ACV LV2","mob":[600,0,0,0,1675,675,1775]},{"name":"ACV LV3","mob":[675,0,0,0,1750,750,1925]},{"name":"ACV LV4","mob":[725,0,0,0,1825,825,2075]},{"name":"ACV LV5","mob":[800,0,0,0,1900,900,2225]},{"name":"ACV LV6","mob":[850,0,0,0,1975,900,2375]},{"name":"MBT LV1","mob":[700,0,0,0,1800,700,1700]},{"name":"MBT LV2","mob":[725,0,0,0,1925,775,1875]},{"name":"MBT LV3","mob":[750,0,0,0,2050,850,2050]},{"name":"MBT LV4","mob":[850,0,0,0,2175,925,2225]},{"name":"MBT LV5","mob":[900,0,0,0,2300,1000,2400]},{"name":"MBT LV6","mob":[1000,0,0,0,2425,1075,2575]},{"name":"MBT LV7","mob":[1050,0,0,0,2500,1200,2700]},{"name":"TD LV1","mob":[450,0,0,0,1250,500,1500]},{"name":"TD LV2","mob":[475,0,0,0,1325,575,1575]},{"name":"TD LV3","mob":[500,0,0,0,1400,650,1650]},{"name":"TD LV4","mob":[550,0,0,0,1475,725,1700]},{"name":"TD LV5","mob":[575,0,0,0,1550,800,1800]},{"name":"TD LV6","mob":[650,0,0,0,1625,875,1875]},{"name":"TD LV7","mob":[675,0,0,0,1700,900,2000]},{"name":"CBATTERY LVL1","mob":[175,0,0,0,350,150,500]},{"name":"CBATTERY LVL2","mob":[200,0,0,0,375,200,550]},{"name":"CBATTERY LVL3","mob":[225,0,0,0,400,250,600]},{"name":"CBATTERY LVL4","mob":[275,0,0,0,500,350,750]},{"name":"TA LV1","mob":[0,0,0,1000,950,400,1200]},{"name":"TA LV2","mob":[0,0,0,1000,950,400,1200]},{"name":"TA LV3","mob":[0,0,0,1200,1050,500,1400]},{"name":"TA LV4","mob":[0,0,0,1200,1050,500,1400]},{"name":"TA LV5","mob":[0,0,0,1200,1050,500,1400]},{"name":"TA LV6","mob":[0,0,0,1400,1200,650,1600]},{"name":"TA LV7","mob":[0,0,0,1400,1200,650,1600]},{"name":"MA LV1","mob":[450,0,0,0,1300,400,1500]},{"name":"MA LV2","mob":[500,0,0,0,1400,500,1600]},{"name":"MA LV3","mob":[550,0,0,0,1500,600,1700]},{"name":"MA LV4","mob":[650,0,0,0,1800,700,1850]},{"name":"MA LV5","mob":[700,0,0,0,1900,800,2000]},{"name":"MA LV6","mob":[800,0,0,0,2000,900,2200]},{"name":"MRL LV1","mob":[800,0,0,1500,0,500,1750]},{"name":"MRL LV2","mob":[800,0,0,1500,0,500,1750]},{"name":"MRL LV3","mob":[800,0,0,1500,0,500,1750]},{"name":"MRL LV4","mob":[1000,0,0,1750,0,675,2500]},{"name":"MRL LV5","mob":[1200,0,0,2250,0,800,3000]},{"name":"MAA LV1","mob":[0,0,0,900,1150,400,1000]},{"name":"MAA LV2","mob":[0,0,0,900,1150,400,1000]},{"name":"MAA LV3","mob":[0,0,0,900,1150,400,1000]},{"name":"MAA LV4","mob":[0,0,0,1000,1200,550,1500]},{"name":"MAA LV5","mob":[0,0,0,1000,1200,550,1500]},{"name":"MAA LV6","mob":[0,0,0,1150,1400,725,1750]},{"name":"MAA LV7","mob":[0,0,0,1150,1400,725,1750]},{"name":"SAMS LV1","mob":[500,0,0,1250,0,350,1500]},{"name":"SAMS LV2","mob":[500,0,0,1250,0,350,1500]},{"name":"SAMS LV3","mob":[500,0,0,1250,0,350,1500]},{"name":"SAMS LV4","mob":[600,0,0,1350,0,500,1750]},{"name":"SAMS LV5","mob":[600,0,0,1350,0,500,1750]},{"name":"SAMS LV6","mob":[750,0,0,1500,0,625,2000]},{"name":"TDS LV1","mob":[900,0,0,1500,0,500,2000]},{"name":"TDS LV2","mob":[900,0,0,1500,0,500,2000]},{"name":"TDS LV3","mob":[900,0,0,1500,0,500,2000]},{"name":"TDS LV4","mob":[1250,0,0,1750,0,700,2500]},{"name":"TDS LV5","mob":[1250,0,0,1750,0,700,2500]},{"name":"TDS LV6","mob":[1500,0,0,2000,0,900,3500]},{"name":"RADAR LV1","mob":[450,0,0,600,0,350,1000]},{"name":"RADAR LV2","mob":[450,0,0,600,0,350,1000]},{"name":"RADAR LV3","mob":[575,0,0,650,0,450,1250]},{"name":"RADAR LV4","mob":[575,0,0,650,0,450,1250]},{"name":"RADAR LV5","mob":[575,0,0,650,0,450,1250]},{"name":"RADAR LV6","mob":[700,0,0,750,0,575,1750]},{"name":"HG LV1","mob":[700,0,0,850,0,350,2750]},{"name":"HG LV2","mob":[700,0,0,850,0,350,2750]},{"name":"HG LV3","mob":[700,0,0,850,0,350,2750]},{"name":"HG LV4","mob":[900,0,0,1000,0,500,3000]},{"name":"HG LV5","mob":[900,0,0,1000,0,500,3000]},{"name":"HG LV6","mob":[1000,0,0,1250,0,700,3350]},{"name":"HG LV7","mob":[1000,0,0,1250,0,700,3350]},{"name":"AH LV1","mob":[750,0,0,0,900,400,3000]},{"name":"AH LV2","mob":[750,0,0,0,900,400,3000]},{"name":"AH LV3","mob":[950,0,0,0,1050,575,3500]},{"name":"AH LV4","mob":[950,0,0,0,1050,575,3500]},{"name":"AH LV5","mob":[950,0,0,0,1050,575,3500]},{"name":"AH LV6","mob":[1100,0,0,0,1250,750,3750]},{"name":"AH LV7","mob":[1100,0,0,0,1250,750,3750]},{"name":"ASW LV1","mob":[725,0,0,0,800,350,2650]},{"name":"ASW LV2","mob":[725,0,0,0,800,350,2650]},{"name":"ASW LV3","mob":[725,0,0,0,800,350,2650]},{"name":"ASW LV4","mob":[900,0,0,0,900,500,3000]},{"name":"ASW LV5","mob":[900,0,0,0,900,500,3000]},{"name":"ASW LV6","mob":[1000,0,0,0,1100,675,3250]},{"name":"ASF LV1","mob":[950,0,0,0,1000,425,3500]},{"name":"ASF LV2","mob":[950,0,0,0,1000,425,3500]},{"name":"ASF LV3","mob":[950,0,0,0,1000,425,3500]},{"name":"ASF LV4","mob":[1100,0,0,0,1175,600,4000]},{"name":"ASF LV5","mob":[1100,0,0,0,1175,600,4000]},{"name":"ASF LV6","mob":[1250,0,0,0,1400,800,5000]},{"name":"ASF LV7","mob":[1250,0,0,0,1400,800,5000]},{"name":"NASF LV1","mob":[1000,0,0,0,1100,425,3750]},{"name":"NASF LV2","mob":[1200,0,0,0,1250,625,4000]},{"name":"NASF LV3","mob":[1350,0,0,0,1500,825,4500]},{"name":"SASF LV1","mob":[1600,450,0,0,1500,550,7000]},{"name":"SF LV1","mob":[900,0,0,0,950,450,3000]},{"name":"SF LV2","mob":[900,0,0,0,950,450,3000]},{"name":"SF LV3","mob":[900,0,0,0,950,450,3000]},{"name":"SF LV4","mob":[1000,0,0,0,1150,625,3500]},{"name":"SF LV5","mob":[1000,0,0,0,1150,625,3500]},{"name":"SF LV6","mob":[1250,0,0,0,1500,850,4500]},{"name":"SF LV7","mob":[1250,0,0,0,1500,850,4500]},{"name":"NSF LV1","mob":[1050,0,0,0,1000,450,3500]},{"name":"NSF LV2","mob":[1150,0,0,0,1250,625,4500]},{"name":"NSF LV3","mob":[1300,0,0,0,1500,850,5250]},{"name":"SSF LV1","mob":[1450,400,0,0,1500,800,6000]},{"name":"UAV LV1","mob":[350,0,0,450,0,250,1500]},{"name":"UAV LV2","mob":[350,0,0,450,0,250,1500]},{"name":"UAV LV3","mob":[450,0,0,650,0,350,2000]},{"name":"UAV LV4","mob":[450,0,0,650,0,350,2000]},{"name":"UAV LV5","mob":[450,0,0,650,0,350,2000]},{"name":"UAV LV6","mob":[750,0,0,750,0,475,2500]},{"name":"NPA LV1","mob":[800,0,0,0,850,350,2500]},{"name":"NPA LV2","mob":[800,0,0,0,850,350,2500]},{"name":"NPA LV3","mob":[900,0,0,0,1000,475,3000]},{"name":"NPA LV4","mob":[900,0,0,0,1000,475,3000]},{"name":"NPA LV5","mob":[950,0,0,0,1200,650,3500]},{"name":"AWACS LV1","mob":[700,0,0,0,750,400,2500]},{"name":"AWACS LV2","mob":[700,0,0,0,750,400,2500]},{"name":"AWACS LV3","mob":[700,0,0,0,750,400,2500]},{"name":"AWACS LV4","mob":[950,0,0,0,850,575,3000]},{"name":"AWACS LV5","mob":[950,0,0,0,850,575,3000]},{"name":"AWACS LV6","mob":[1250,0,0,0,1000,750,3750]},{"name":"NAWACS LV1","mob":[700,0,0,0,750,400,2500]},{"name":"HB LV1","mob":[900,0,0,0,1250,550,3500]},{"name":"HB LV2","mob":[900,0,0,0,1250,550,3500]},{"name":"HB LV3","mob":[900,0,0,0,1250,550,3500]},{"name":"HB LV4","mob":[1100,0,0,0,1500,775,4250]},{"name":"HB LV5","mob":[1100,0,0,0,1500,775,4250]},{"name":"HB LV6","mob":[1250,0,0,0,1750,975,5000]},{"name":"HB LV7","mob":[1250,0,0,0,1750,975,5000]},{"name":"SB LV1","mob":[1700,575,0,0,1750,900,7500]},{"name":"PATROL BOAT LV1","mob":[0,0,0,450,450,200,800]},{"name":"PATROL BOAT LV3","mob":[0,0,0,550,550,250,1000]},{"name":"PATROL BOAT LV6","mob":[0,0,0,650,650,300,1100]},{"name":"CORV LV1","mob":[650,0,0,1500,0,400,1250]},{"name":"CORV LV2","mob":[650,0,0,1500,0,400,1250]},{"name":"CORV LV3","mob":[650,0,0,1500,0,400,1250]},{"name":"CORV LV4","mob":[775,0,0,1650,0,575,1750]},{"name":"CORV LV5","mob":[775,0,0,1650,0,575,1750]},{"name":"CORV LV6","mob":[950,0,0,1800,0,750,2250]},{"name":"CORV LV7","mob":[950,0,0,1800,0,750,2250]},{"name":"DD LV1","mob":[900,0,0,0,2500,650,1950]},{"name":"DD LV2","mob":[900,0,0,0,2500,650,1950]},{"name":"DD LV3","mob":[900,0,0,0,2500,650,1950]},{"name":"DD LV4","mob":[1000,0,0,0,2750,825,2350]},{"name":"DD LV5","mob":[1000,0,0,0,2750,825,2350]},{"name":"DD LV6","mob":[1150,0,0,0,3000,1050,3500]},{"name":"FF LV1","mob":[1100,0,0,0,2000,750,1750]},{"name":"FF LV2","mob":[1100,0,0,0,2000,750,1750]},{"name":"FF LV3","mob":[1100,0,0,0,2000,750,1750]},{"name":"FF LV4","mob":[1350,0,0,0,2250,975,2500]},{"name":"FF LV5","mob":[1350,0,0,0,2250,975,2500]},{"name":"FF LV6","mob":[1500,0,0,0,2500,1250,3250]},{"name":"FF LV7","mob":[1500,0,0,0,2500,1250,3250]},{"name":"CC LV1","mob":[1200,0,0,0,3500,850,2500]},{"name":"CC LV2","mob":[1200,0,0,0,3500,850,2500]},{"name":"CC LV3","mob":[1400,0,0,0,3975,1100,3500]},{"name":"CC LV4","mob":[1400,0,0,0,3975,1100,3500]},{"name":"CC LV5","mob":[1700,0,0,0,4500,1350,4000]},{"name":"HELI CARRIER LV1","mob":[1200,250,0,0,2000,650,2500]},{"name":"HELI CARRIER LV2","mob":[1200,250,0,0,2000,650,2500]},{"name":"HELI CARRIER LV3","mob":[1200,250,0,0,2000,650,3500]},{"name":"HELI CARRIER LV4","mob":[1500,500,0,0,2250,825,3500]},{"name":"HELI CARRIER LV5","mob":[1500,500,0,0,2250,825,4500]},{"name":"HELI CARRIER LV6","mob":[1750,750,0,0,2750,1050,4500]},{"name":"ACC LV1","mob":[1250,750,0,0,3250,1000,3500]},{"name":"ACC LV2","mob":[1250,750,0,0,3250,1000,3500]},{"name":"ACC LV3","mob":[1600,1000,0,0,3675,1500,5000]},{"name":"ACC LV4","mob":[1600,1000,0,0,3675,1500,5000]},{"name":"ACC LV5","mob":[1600,1000,0,0,3675,1500,5000]},{"name":"ACC LV6","mob":[2000,1250,0,0,4000,2000,6500]},{"name":"AS LV1","mob":[1250,250,0,0,700,450,1750]},{"name":"AS LV2","mob":[1250,250,0,0,700,450,1750]},{"name":"AS LV3","mob":[1250,250,0,0,700,450,1750]},{"name":"AS LV4","mob":[1500,500,0,0,800,675,2250]},{"name":"AS LV5","mob":[1500,500,0,0,800,675,2250]},{"name":"AS LV6","mob":[1750,750,0,0,950,900,3000]},{"name":"SSBN LV1","mob":[1500,350,0,0,750,500,1900]},{"name":"SSBN LV2","mob":[1500,350,0,0,750,500,1900]},{"name":"SSBN LV3","mob":[1500,350,0,0,750,500,1900]},{"name":"SSBN LV4","mob":[1750,700,0,0,825,700,2250]},{"name":"SSBN LV5","mob":[1750,700,0,0,825,700,2250]},{"name":"SSBN LV6","mob":[1750,700,0,0,825,700,2250]},{"name":"SSBN LV7","mob":[1750,950,0,0,1000,950,2750]},{"name":"IO LV1","mob":[0,0,0,2800,3275,2825,5650]},{"name":"IO LV2","mob":[0,0,0,3100,3350,3250,6100]},{"name":"IO LV3","mob":[0,0,0,3700,4000,4050,7250]},{"name":"IO LV4","mob":[0,0,0,4400,5525,5375,10450]},{"name":"IO LV5","mob":[0,0,0,5700,7225,6875,13650]},{"name":"IO LV6","mob":[0,0,0,7200,9225,8875,16500]},{"name":"IO LV7","mob":[0,0,0,7700,9300,10000,17600]},{"name":"TC LV1","mob":[2500,0,0,0,4950,2500,6900]},{"name":"TC LV2","mob":[3000,0,0,0,5800,2700,7500]},{"name":"TC LV3","mob":[3500,0,0,0,6950,3100,8700]},{"name":"TC LV4","mob":[4150,0,0,0,9400,4950,11400]},{"name":"TC LV5","mob":[4950,0,0,0,11075,5500,13800]},{"name":"TC LV6","mob":[5800,0,0,0,14200,7850,16000]},{"name":"TC LV7","mob":[6750,0,0,0,16375,9200,19000]},{"name":"ABN OFF LV1","mob":[2100,0,0,3400,0,3000,6250]},{"name":"ABN OFF LV2","mob":[2550,0,0,4650,0,3475,6550]},{"name":"ABN OFF LV3","mob":[2950,0,0,5900,0,4150,8700]},{"name":"ABN OFF LV4","mob":[3450,0,0,7250,0,5275,9400]},{"name":"ABN OFF LV5","mob":[3950,0,0,8100,0,6125,8700]},{"name":"ABN OFF LV6","mob":[4450,0,0,9050,0,8100,12900]},{"name":"ABN OFF LV7","mob":[4950,0,0,9750,0,9400,17000]},{"name":"RWO LV1","mob":[2400,0,0,3400,0,1500,6750]},{"name":"RWO LV2","mob":[2850,0,0,3950,0,1750,7700]},{"name":"RWO LV3","mob":[3500,0,0,4675,0,2150,10400]},{"name":"RWO LV4","mob":[4150,0,0,5300,0,2800,12100]},{"name":"RWO LV5","mob":[4950,0,0,6250,0,3500,14750]},{"name":"RWO LV6","mob":[5800,0,0,7500,0,4750,16800]},{"name":"RWO LV7","mob":[6750,0,0,8200,0,5500,18000]},{"name":"FWO LV1","mob":[2850,0,0,0,4100,1900,7750]},{"name":"FWO LV2","mob":[3900,0,0,0,5250,2250,9800]},{"name":"FWO LV3","mob":[4950,0,0,0,6300,2600,12250]},{"name":"FWO LV4","mob":[5850,0,0,0,7500,3550,15200]},{"name":"FWO LV5","mob":[6900,0,0,0,8550,4400,19150]},{"name":"FWO LV6","mob":[7950,0,0,0,9600,5200,24500]},{"name":"FWO LV7","mob":[8700,0,0,0,10750,6000,30000]},{"name":"NO LV1","mob":[0,0,0,3800,5750,2250,7650]},{"name":"NO LV2","mob":[0,0,0,4750,7100,2700,8700]},{"name":"NO LV3","mob":[0,0,0,5550,8600,3100,10100]},{"name":"NO LV4","mob":[0,0,0,6250,10400,4950,11350]},{"name":"NO LV5","mob":[0,0,0,7100,12350,5500,12350]},{"name":"NO LV6","mob":[0,0,0,8750,13700,7850,15500]},{"name":"NO LV7","mob":[0,0,0,10250,15200,9200,16400]},{"name":"SC LV1","mob":[2750,0,0,0,3600,1500,6350]},{"name":"SC LV2","mob":[3175,0,0,0,4750,1800,7450]},{"name":"SC LV3","mob":[3750,0,0,0,5800,2150,8500]},{"name":"SC LV4","mob":[4350,0,0,0,7000,2800,9650]},{"name":"SC LV5","mob":[5200,0,0,0,8050,3500,11250]},{"name":"SC LV6","mob":[6050,0,0,0,9100,4700,13500]},{"name":"SC LV7","mob":[7000,0,0,0,10250,5200,15100]},{"name":"EMBT LV1","mob":[1200,0,0,0,2350,850,2800]},{"name":"EMBT LV2","mob":[2100,0,0,0,3150,1325,4125]},{"name":"EMBT LV3","mob":[2425,0,0,0,3375,1475,4625]},{"name":"EMBT LV4","mob":[3125,0,0,0,4400,2000,6000]},{"name":"EAH LV1","mob":[1125,0,0,0,1075,550,4200]},{"name":"EAH LV2","mob":[1900,0,0,0,1475,1000,6125]},{"name":"EAH LV3","mob":[2625,0,0,0,2000,1450,7100]},{"name":"EAIP LV1","mob":[1375,275,0,0,775,550,2100]},{"name":"EAIP LV2","mob":[1950,600,0,0,800,800,2700]},{"name":"EAIP LV3","mob":[2550,950,0,0,900,1000,3900]},{"name":"ERG LV1","mob":[825,0,0,1500,0,550,1800]},{"name":"ERG LV2","mob":[1375,0,0,1925,0,700,2500]},{"name":"ERG LV3","mob":[1950,0,0,2200,0,800,5250]},{"name":"EB LV1","mob":[1075,0,0,0,1375,775,4900]},{"name":"EB LV2","mob":[1425,0,0,0,1800,1250,6375]},{"name":"EB LV3","mob":[1875,0,0,0,2275,1850,8750]},{"name":"EAA LV1","mob":[825,0,0,0,800,450,3000]},{"name":"EAA LV2","mob":[935,0,0,0,950,625,3500]},{"name":"EAA LV3","mob":[1400,0,0,0,1300,850,4000]},{"name":"EFRIG LV1","mob":[1150,0,0,0,2100,800,1900]},{"name":"EFRIG LV2","mob":[1350,0,0,0,2350,1050,2900]},{"name":"EFRIG LV3","mob":[1900,0,0,0,2750,1400,3900]},{"name":"EAFV LV1","mob":[725,0,0,0,2000,600,2000]},{"name":"EAFV LV2","mob":[850,0,0,0,2125,700,2250]},{"name":"EAFV LV3","mob":[1000,0,0,0,2300,800,2500]},{"name":"ESPEC LV1","mob":[600,0,0,0,1200,250,5000]},{"name":"ESPEC LV2","mob":[800,0,0,0,1500,300,7500]},{"name":"ESPEC LV3","mob":[1000,0,0,0,1800,1000,10000]},{"name":"ESAT LV1","mob":[1000,0,1000,1000,1500,0,3500]},{"name":"ESAT LV2","mob":[1500,0,1500,1500,2000,0,4500]},{"name":"ESAT LV3","mob":[2000,0,2000,2000,2500,0,5500]},{"name":"DRONE OP LV1","mob":[650,0,0,1000,650,200,2000]},{"name":"DRONE OP LV2","mob":[900,0,0,1300,900,225,2500]},{"name":"DRONE OP LV3","mob":[1200,0,0,1600,1200,250,3000]},{"name":"ICBM LAUNCHER LV1","mob":[1075,550,0,750,0,750,1725]},{"name":"ICBM LAUNCHER LV2","mob":[1075,550,0,750,0,750,1725]},{"name":"ICBM LAUNCHER LV3","mob":[1075,550,0,750,0,750,1725]},{"name":"ICBM LAUNCHER LV4","mob":[1075,550,0,750,0,750,1725]},{"name":"BM LAUNCHER LV1","mob":[715,400,0,500,0,600,1150]},{"name":"BM LAUNCHER LV2","mob":[715,400,0,500,0,600,1150]},{"name":"BM LAUNCHER LV3","mob":[715,400,0,500,0,600,1150]},{"name":"BM LAUNCHER LV4","mob":[715,400,0,500,0,600,1150]},{"name":"BM LAUNCHER LV5","mob":[715,400,0,500,0,600,1150]},{"name":"BM LAUNCHER LV6","mob":[715,400,0,500,0,600,1150]},{"name":"CM LAUNCHER LV1","mob":[475,250,0,250,0,400,765]},{"name":"CM LAUNCHER LV2","mob":[475,250,0,250,0,400,765]},{"name":"CM LAUNCHER LV3","mob":[475,250,0,250,0,400,765]},{"name":"CM LAUNCHER LV4","mob":[475,250,0,250,0,400,765]},{"name":"CM LAUNCHER LV5","mob":[475,250,0,250,0,400,765]},{"name":"CM LAUNCHER LV6","mob":[475,250,0,250,0,400,765]},{"name":"CONV WH","mob":[900,250,0,1350,0,0,2225]},{"name":"CHEM WH","mob":[625,350,0,850,0,0,2750]},{"name":"NUC WH","mob":[1000,750,0,1500,0,0,3750]},{"name":"DEP GEAR","mob":[0,20,250,0,500,0,2000]},{"name":"STIM LV1","mob":[100,0,250,250,0,0,500]}];
+
+const RES   = ['ELECS','RARES','FUEL','SUP','COMP','MP','CASH'];
+const ICONS = ['⚡','💎','⛽','📦','⚙️','👥','💰'];
+const CLS   = ['elecs','rares','fuel','sup','comp','mp','cash'];
+
+var rowId = 0;
+var unitOpts = UNITS.map(u=>`<option value="${u.name}">${u.name}</option>`).join('');
+
+function fmt(v){ return Math.round(v).toLocaleString('de-DE'); }
+function getUnit(name){ return UNITS.find(u=>u.name===name); }
+
+function renderResBar(totals){
+  document.getElementById('mob-res').innerHTML = totals.map((v,i)=>`
+    <div class="res-card">
+      <div class="res-icon">${ICONS[i]}</div>
+      <div class="res-val ${CLS[i]}">${v>0?fmt(v):'—'}</div>
+      <div class="res-lbl">${RES[i]}</div>
+    </div>`).join('');
+}
+renderResBar([0,0,0,0,0,0,0]);
+
+function addRow(){
+  var id   = ++rowId;
+  var unit = UNITS[0];
+  var tbody = document.getElementById('unit-rows');
+
+  // remove empty placeholder
+  var emptyRow = document.getElementById('empty-row');
+  if(emptyRow) emptyRow.remove();
+  document.getElementById('unit-foot').style.display = '';
+
+  var tr = document.createElement('tr');
+  tr.id  = 'row-' + id;
+
+  var costCells = unit.mob.map((val, i) => `
+    <td>
+      <input type="number" id="c-${id}-${i}"
+        value="${val}" min="0" step="1"
+        data-def="${val}"
+        oninput="markModified(${id},${i});recalc()">
+    </td>`).join('');
+
+  tr.innerHTML = `
+    <td class="td-unit">
+      <select id="sel-${id}" onchange="onUnitChange(${id})">${unitOpts}</select>
+    </td>
+    <td>
+      <input type="number" class="qty-inp" id="qty-${id}" value="100" min="1" oninput="recalc()">
+    </td>
+    ${costCells}
+    <td class="td-del">
+      <button class="btn-icon" onclick="removeRow(${id})" title="Löschen">✕</button>
+    </td>`;
+
+  tbody.appendChild(tr);
+  recalc();
+}
+
+function onUnitChange(id){
+  var unit = getUnit(document.getElementById('sel-'+id).value);
+  if(!unit) return;
+  unit.mob.forEach((val,i)=>{
+    var inp = document.getElementById('c-'+id+'-'+i);
+    inp.value         = val;
+    inp.dataset.def   = val;
+    inp.classList.remove('modified');
+  });
+  recalc();
+}
+
+function markModified(id, i){
+  var inp = document.getElementById('c-'+id+'-'+i);
+  var def = parseFloat(inp.dataset.def)||0;
+  var cur = parseFloat(inp.value)||0;
+  inp.classList.toggle('modified', cur !== def);
+}
+
+function removeRow(id){
+  var el = document.getElementById('row-'+id);
+  if(el) el.remove();
+  if(!document.querySelector('#unit-rows tr')){
+    var tbody = document.getElementById('unit-rows');
+    var tr = document.createElement('tr');
+    tr.id = 'empty-row';
+    tr.innerHTML = '<td colspan="10"><div class="empty-hint">Klicke auf „+ Einheit hinzufügen" um zu starten.</div></td>';
+    tbody.appendChild(tr);
+    document.getElementById('unit-foot').style.display = 'none';
+    renderResBar([0,0,0,0,0,0,0]);
+    return;
+  }
+  recalc();
+}
+
+function clearAll(){
+  document.getElementById('unit-rows').innerHTML =
+    '<tr id="empty-row"><td colspan="10"><div class="empty-hint">Klicke auf „+ Einheit hinzufügen" um zu starten.</div></td></tr>';
+  document.getElementById('unit-foot').style.display = 'none';
+  renderResBar([0,0,0,0,0,0,0]);
+}
+
+function recalc(){
+  var totals = [0,0,0,0,0,0,0];
+  document.querySelectorAll('#unit-rows tr[id^="row-"]').forEach(tr => {
+    var id  = tr.id.replace('row-','');
+    var qty = parseFloat(document.getElementById('qty-'+id)?.value)||0;
+    for(var i=0;i<7;i++){
+      totals[i] += (parseFloat(document.getElementById('c-'+id+'-'+i)?.value)||0) * qty;
+    }
+  });
+  for(var i=0;i<7;i++){
+    var el = document.getElementById('tot-'+i);
+    if(el) el.textContent = totals[i]>0 ? fmt(totals[i]) : '—';
+  }
+  renderResBar(totals);
+}
+</script>
+</body>
+</html>
